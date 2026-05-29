@@ -1,6 +1,6 @@
 # Human Mouse 🖱️
 
-🎯 Human-like mouse movements powered by bezier curves and spline interpolation. Ultra-realistic cursor automation.
+🎯 Human-like mouse movements powered by biomechanical modeling of the human arm. Ultra-realistic cursor automation.
 
 [![PyPI version](https://badge.fury.io/py/human-mouse.svg)](https://badge.fury.io/py/human-mouse)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
@@ -8,7 +8,7 @@
 
 ## Overview
 
-Human Mouse is a sophisticated Python package that generates ultra-realistic mouse movements by implementing advanced mathematical algorithms. It uses a combination of bezier curves and spline interpolation to create smooth, natural-looking cursor trajectories that closely mimic human behavior.
+Human Mouse is a sophisticated Python package that generates ultra-realistic mouse movements by modeling the biomechanics of a human arm interacting with hardware. Instead of generic interpolation, it reproduces the mathematical signatures a behavioral detector looks for: a minimum-jerk velocity profile, Fitts's Law timing sampled at a fixed hardware polling rate, perpendicular-offset Bézier arcs, correlated Perlin-noise tremor, and a two-phase ballistic + visually-guided correction.
 
 ## Installation
 
@@ -73,12 +73,25 @@ virtual_mouse.move(500, 300)
 
 ## Advanced Features
 
-### Movement Patterns
-- Bezier curve interpolation for smooth trajectories
-- Spline-based path generation
-- Randomized movement variance
-- Natural acceleration/deceleration
-- Configurable zigzag patterns
+### Biomechanical Movement Model
+- **Minimum-jerk velocity profile** – smooth bell-shaped acceleration/deceleration that peaks mid-movement
+- **Fitts's Law timing** – movement duration derived from distance and target width
+- **Hardware polling-rate sampling** – coordinates emitted at a fixed interval (e.g. 8 ms @ 125 Hz)
+- **Perpendicular Bézier arcs** – motion bows naturally to model the shoulder/elbow/wrist pivot
+- **Perlin-noise tremor** – correlated (pink-ish) hand shake instead of independent white noise
+- **Ballistic + visually-guided phases** – a fast open-loop overshoot followed by a slow micro-correction onto the exact target
+- Configurable polling rate, target width, and handedness
+
+### Configuration
+
+```python
+mouse = MouseController(
+    polling_rate=125,     # Hz – one event every 8 ms
+    target_width=40,      # px – used by Fitts's Law
+    handedness="right",   # bias the natural arc direction
+    always_zigzag=True,   # exaggerate tremor/arc amplitude
+)
+```
 
 ### Platform Support
 - Windows: Full native support
@@ -107,9 +120,7 @@ mouse.perform_double_click()  # Double click
 
 - Python 3.10+
 - Dependencies:
-  - numpy
   - pyautogui
-  - scipy
   - python-xlib (optional, for Linux virtual display)
 
 ## Contributing
