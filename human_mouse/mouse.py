@@ -37,6 +37,14 @@ class MouseController:
     FITTS_A = 0.10
     FITTS_B = 0.15
 
+    # Visual-processing latency between the ballistic and corrective phases (s).
+    VISUAL_LATENCY_MIN = 0.05
+    VISUAL_LATENCY_MAX = 0.15
+
+    # Corrective sub-movement is a fraction of the Fitts duration, with a floor.
+    CORRECTION_DURATION_FACTOR = 0.6
+    MIN_CORRECTION_DURATION = 0.08
+
     def __init__(
         self,
         is_virtual: bool = False,
@@ -88,7 +96,7 @@ class MouseController:
                                    speed_factor, ballistic=True)
 
         # --- Visual processing latency before the correction kicks in.
-        time.sleep(random.uniform(0.05, 0.15))
+        time.sleep(random.uniform(self.VISUAL_LATENCY_MIN, self.VISUAL_LATENCY_MAX))
 
         # --- Visually guided phase: a slower micro-correction onto the exact
         # target coordinate.
@@ -160,10 +168,11 @@ class MouseController:
             return [(target_x, target_y)], dt_ms
 
         # 1. Total duration from Fitts's Law, scaled by the speed factor.
-        duration = self._fitts_law_duration(distance) * max(speed_factor, 1e-3)
+        duration = self._fitts_law_duration(distance) * max(0.001, speed_factor)
         if not ballistic:
             # The corrective sub-movement is short but deliberately slow.
-            duration = max(duration * 0.6, 0.08)
+            duration = max(duration * self.CORRECTION_DURATION_FACTOR,
+                           self.MIN_CORRECTION_DURATION)
 
         # 2/3. Number of events from the polling rate: (T * 1000) / interval.
         num_events = max(2, int(round(duration * 1000.0 / dt_ms)))
